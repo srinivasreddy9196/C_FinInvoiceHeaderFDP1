@@ -1,0 +1,9 @@
+@EndUserText.label: 'Invoice FDP Service Definition'
+@ObjectModel.leadingEntity.name: 'ZI_FININVOICEHEADERFDP'
+define service ZSD_FININV_FDP {
+  expose ZI_FinInvoiceHeaderFDP as FinInvoiceHeader;
+  expose ZI_FinInvoiceItemFDP   as FinInvoiceItem;
+  expose ZI_FinInvoiceBillToPartyFDP as FinInvoiceBillToParty;
+  expose ZI_FinInvoiceAddressFDP as FinInvoiceAddress;
+  expose ZCE_FinInvoiceTaxItemFDP as FinInvoiceTaxItem;
+}

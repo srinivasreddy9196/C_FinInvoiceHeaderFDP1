@@ -1,0 +1,92 @@
+@EndUserText.label: 'ZI Invoice Header FDP (SAP21)'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
+@ObjectModel.supportedCapabilities: [ #OUTPUT_FORM_DATA_PROVIDER ]
+define root view entity ZI_FinInvoiceHeaderFDP
+  as select from I_JournalEntry as H
+
+  association [0..*] to ZI_FinInvoiceItemFDP as _Item
+    on  $projection.CompanyCode        = _Item.CompanyCode
+    and $projection.FiscalYear         = _Item.FiscalYear
+    and $projection.AccountingDocument = _Item.AccountingDocument
+
+  association [0..1] to ZI_FinInvoiceItemFDP as _ARItem
+    on  $projection.CompanyCode        = _ARItem.CompanyCode
+    and $projection.FiscalYear         = _ARItem.FiscalYear
+    and $projection.AccountingDocument = _ARItem.AccountingDocument
+    and _ARItem.FinancialAccountType   = 'D'
+
+  association [0..*] to ZI_FinInvoiceItemFDP as _GLItem
+    on  $projection.CompanyCode        = _GLItem.CompanyCode
+    and $projection.FiscalYear         = _GLItem.FiscalYear
+    and $projection.AccountingDocument = _GLItem.AccountingDocument
+    and _GLItem.FinancialAccountType   = 'S'
+
+  association [0..1] to ZI_FinInvTotalsAgg as _Totals
+    on  $projection.CompanyCode        = _Totals.CompanyCode
+    and $projection.FiscalYear         = _Totals.FiscalYear
+    and $projection.AccountingDocument = _Totals.AccountingDocument
+{
+  key H.CompanyCode,
+  key H.FiscalYear,
+  key H.AccountingDocument,
+
+  H.AccountingDocumentType,
+  H.DocumentDate,
+  H.PostingDate,
+  H.FiscalPeriod,
+  H.AccountingDocumentHeaderText,
+
+  H.TransactionCurrency,
+  H.CompanyCodeCurrency,
+
+  H.AbsoluteExchangeRate,
+  H.ExchangeRateDate,
+  H.ExchangeRateType,
+
+  H.ReferenceDocumentType,
+  H.OriginalReferenceDocument,
+  H.Reference1InDocumentHeader,
+  H.Reference2InDocumentHeader,
+
+  H.TaxIsCalculatedAutomatically,
+  H.TaxBaseAmountIsNetAmount,
+  H.TaxReportingDate,
+  H.TaxFulfillmentDate,
+  H.TaxExchangeRate,
+
+  H.IsDiscountDocument,
+  H.Ledger,
+  H.LedgerGroup,
+
+  H.DocumentReferenceID,
+  H.ReverseDocument,
+  H.ReverseDocumentFiscalYear,
+  H.IsReversal,
+  H.IsReversed,
+  H.ReversalReason,
+  H.TransactionCode,
+
+  "Computed totals
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  _Totals.NetAmountInCoCodeCurrency   as NetAmountInCoCodeCurrency,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  _Totals.NetAmountInTransacCurrency  as NetAmountInTransacCurrency,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  _Totals.TaxAmountInCoCodeCrcy       as TaxAmountInCoCodeCrcy,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  _Totals.TaxAmount                   as TaxAmount,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  _Totals.TotalAmountInCoCodeCrcy     as TotalAmountInCoCodeCrcy,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  _Totals.TotalAmountInTransactionCrcy as TotalAmountInTransactionCrcy,
+
+  _Item,
+  _ARItem,
+  _GLItem
+};

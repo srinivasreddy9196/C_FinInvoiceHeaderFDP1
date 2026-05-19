@@ -1,0 +1,20 @@
+@EndUserText.label: 'ZI Bill-To Party FDP'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZI_FinInvoiceBillToPartyFDP
+  as select from I_Customer as Cust
+
+  association [0..*] to ZI_FinInvoiceAddressFDP as _BillToPartyAddress
+    on  $projection.AddressID = _BillToPartyAddress.AddressID
+    and _BillToPartyAddress.AddressRepresentationCode is initial
+    and _BillToPartyAddress.AddressPersonID is initial
+{
+  key Cust.Customer,
+  Cust.CustomerName,
+  Cust.CustomerFullName,
+  Cust.AddressID,
+  Cust.Language,
+  Cust.VATRegistration,
+
+  _BillToPartyAddress
+};

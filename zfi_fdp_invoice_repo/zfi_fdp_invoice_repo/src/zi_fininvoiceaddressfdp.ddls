@@ -1,0 +1,26 @@
+@EndUserText.label: 'ZI Address FDP (formatted lines)'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZI_FinInvoiceAddressFDP
+  as select from I_Address_2 as A
+{
+  key A.AddressID,
+  key A.AddressPersonID,
+  key A.AddressRepresentationCode,
+
+  A.StreetName,
+  A.HouseNumber,
+  A.CityName,
+  A.PostalCode,
+  A.Region,
+  A.Country,
+
+  cast( concat_with_space( A.StreetName, A.HouseNumber, 1 ) as lines ) as CorrespncAddrLine1Text,
+  cast( A.CityName as lines ) as CorrespncAddrLine2Text,
+  cast( concat_with_space( A.Region, A.PostalCode, 1 ) as lines ) as CorrespncAddrLine3Text,
+  cast( A.Country as lines ) as CorrespncAddrLine4Text,
+
+  cast( '' as lines ) as CorrespncAddrLine5Text,
+  cast( '' as lines ) as CorrespncAddrLine6Text,
+  cast( '' as ad_line_s ) as CorrespncAddrShortWthStrText
+};

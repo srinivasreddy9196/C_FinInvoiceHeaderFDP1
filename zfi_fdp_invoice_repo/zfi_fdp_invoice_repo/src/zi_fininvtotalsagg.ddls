@@ -1,0 +1,80 @@
+@EndUserText.label: 'Invoice totals (Net/Tax/Total) - signed aggregation'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZI_FinInvTotalsAgg
+  as select from I_OperationalAcctgDocItem as Item
+{
+  key Item.CompanyCode,
+  key Item.FiscalYear,
+  key Item.AccountingDocument,
+  Item.CompanyCodeCurrency,
+  Item.TransactionCurrency,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.AmountInCompanyCodeCurrency
+      else - Item.AmountInCompanyCodeCurrency
+    end
+  ) as TotalAmountInCoCodeCrcy,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.TaxAmountInCoCodeCrcy
+      else - Item.TaxAmountInCoCodeCrcy
+    end
+  ) as TaxAmountInCoCodeCrcy,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.AmountInCompanyCodeCurrency
+      else - Item.AmountInCompanyCodeCurrency
+    end
+  )
+  -
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.TaxAmountInCoCodeCrcy
+      else - Item.TaxAmountInCoCodeCrcy
+    end
+  ) as NetAmountInCoCodeCurrency,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.AmountInTransactionCurrency
+      else - Item.AmountInTransactionCurrency
+    end
+  ) as TotalAmountInTransactionCrcy,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.TaxAmount
+      else - Item.TaxAmount
+    end
+  ) as TaxAmount,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.AmountInTransactionCurrency
+      else - Item.AmountInTransactionCurrency
+    end
+  )
+  -
+  sum(
+    case Item.DebitCreditCode
+      when 'S' then Item.TaxAmount
+      else - Item.TaxAmount
+    end
+  ) as NetAmountInTransacCurrency
+}
+group by
+  Item.CompanyCode,
+  Item.FiscalYear,
+  Item.AccountingDocument,
+  Item.CompanyCodeCurrency,
+  Item.TransactionCurrency;

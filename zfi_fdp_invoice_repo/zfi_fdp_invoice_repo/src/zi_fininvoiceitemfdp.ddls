@@ -1,0 +1,57 @@
+@EndUserText.label: 'ZI Invoice Item FDP (SAP21 simplified)'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZI_FinInvoiceItemFDP
+  as select from I_OperationalAcctgDocItem as Item
+
+  association [0..1] to ZI_FinInvoiceBillToPartyFDP as _BillToParty
+    on $projection.Customer = _BillToParty.Customer
+
+  association [1..1] to E_OperationalAcctgDocItem as _Extension
+    on  $projection.CompanyCode            = _Extension.CompanyCode
+    and $projection.FiscalYear             = _Extension.FiscalYear
+    and $projection.AccountingDocument     = _Extension.AccountingDocument
+    and $projection.AccountingDocumentItem = _Extension.AccountingDocumentItem
+{
+  key Item.CompanyCode,
+  key Item.FiscalYear,
+  key Item.AccountingDocument,
+  key Item.AccountingDocumentItem,
+
+  Item.AccountingDocumentItemType,
+  Item.PostingKey,
+  Item.GLAccount,
+  Item.Customer,
+  Item.Supplier,
+
+  Item.FinancialAccountType,
+  Item.SpecialGLCode,
+  Item.DebitCreditCode,
+
+  Item.TransactionTypeDetermination,
+  Item.TaxCode,
+  Item.DocumentItemText,
+
+  Item.CompanyCodeCurrency,
+  Item.TransactionCurrency,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  Item.AmountInTransactionCurrency,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  Item.AmountInCompanyCodeCurrency,
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  Item.TaxAmountInCoCodeCrcy,
+
+  @Semantics.amount.currencyCode: 'TransactionCurrency'
+  Item.TaxAmount,
+
+  "Typical YY1 fields via extension (adjust names to your system if different)
+  _Extension.YY1_Reference2IDByBusines,
+  _Extension.YY1_Reference3IDByBusines,
+  _Extension.YY1_BusinessPartnerPanNum,
+  _Extension.YY1_TaxNumber3,
+
+  _BillToParty
+};

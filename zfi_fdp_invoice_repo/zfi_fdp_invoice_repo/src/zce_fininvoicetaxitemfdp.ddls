@@ -1,0 +1,18 @@
+@EndUserText.label: 'ZCE Tax Item for FI Invoice'
+@ObjectModel.query.implementedBy: 'ABAP:ZCL_ZCE_FININV_TAXITEM_QRY'
+define custom entity ZCE_FinInvoiceTaxItemFDP {
+  key CompanyCode : bukrs;
+  key AccountingDocument : belnr_d;
+  key FiscalYear : gjahr;
+  key TaxCode : mwskz;
+
+  GLAccount : hkont;
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  TaxBaseAmountInCoCodeCrcy : hwbas;
+
+  @Semantics.amount.currencyCode: 'CompanyCodeCurrency'
+  TaxAmountInCoCodeCrcy : hwste;
+
+  CompanyCodeCurrency : fis_hwaer;
+}
